@@ -1,0 +1,70 @@
+// Use DBML to define your database structure
+// Docs: https://dbml.dbdiagram.io/docs
+
+Table user {
+  id integer [primary key]
+  username string
+  password string // hashed, salted, etc
+  color string
+  enabled bool
+  role_id integer
+}
+
+Table role {
+  id integer [primary key]
+  name string
+}
+
+Ref: user.role_id > role.id
+
+// Where the song originated?
+Table source {
+  id integer [primary key]
+  name string
+  typ string // URL link, person, band, ...
+  description string
+  created_at timestamp
+  created_by integer
+  updated_at timestamp
+  updated_by integer
+}
+
+Ref: source.created_by - user.id
+Ref: source.updated_by - user.id
+
+Table song {
+  id integer [primary key]
+  name string
+  author string
+  description string
+  source_id integer
+  created_at timestamp
+  created_by integer
+  updated_at timestamp
+  updated_by integer
+}
+
+Ref: song.created_by - user.id
+Ref: song.updated_by - user.id
+Ref: song.source_id - source.id
+
+// Sets of songs
+Table song_set {
+  id integer [primary key]
+  name string
+  created_at timestamp
+  created_by integer
+  updated_at timestamp
+  updated_by integer
+}
+
+Ref: song_set.created_by - user.id
+Ref: song_set.updated_by - user.id
+
+Table song_set_bindings {
+  song_id integer
+  set_id integer
+}
+
+Ref: song.id > song_set_bindings.song_id
+Ref: song_set.id > song_set_bindings.set_id
